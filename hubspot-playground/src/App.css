@@ -1,0 +1,48 @@
+/* Reset and base styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f5f8fa;
+  /* HubSpot standard background */
+  font-family: 'Lexend Deca', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* Dashboard Layout */
+.layout-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.hs-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--hs-grey-300);
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.hs-topbar-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.layout-main {
+  padding: 40px;
+  flex-grow: 1;
+}
