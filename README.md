@@ -12,7 +12,7 @@ Please read the "Technical Assessment Details" PDF for the 2 Challenges that mus
 1. Open the file `hubspot-playground/src/utils/mockApi.ts`.
 2. Locate the constant `N8N_WEBHOOK_URL` and paste your webhook URL, like so:
    ```typescript
-   export const N8N_WEBHOOK_URL = 'https://YOUR_WEBHOOK_URL/destify-webhook';
+   export const N8N_WEBHOOK_URL = 'https://YOUR_WEBHOOK_URL/webhook/extract-transcript';
    ```
 3. Open a terminal in the `hubspot-playground` folder and install dependencies:
    ```bash
