@@ -1,0 +1,164 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "file",
+        "options": {}
+      },
+      "id": "7c32816a-f1fe-4c9c-9098-fb48c84f6925",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a data extraction assistant specialized in analyzing call transcripts for a travel agency.\n\nAnalyze the following call transcript and extract the required client information accurately.\n\n--- TRANSCRIPT START ---\n{{ $json.data }}\n--- TRANSCRIPT END ---\n\nExtract exactly these properties:\n\n1. \"budget\" - The client's budget tier based on their stated preferences. Must be exactly one of: \"budget\", \"economy\", \"elevated\", \"luxury\"\n2. \"lead_name\" - The full name of the client/lead on the call (not the representative)\n3. \"lead_email\" - The client's email address as stated in the call\n4. \"representative\" - The full name of the company representative/agent on the call\n5. \"destinations\" - An array of all travel destination strings mentioned by the client\n6. \"guest_count_range\" - Based on the number of guests mentioned, select the correct bracket. Must be exactly one of: \"< 10\", \"10-20\", \"20-50\", \"50-100\", \"100+\"\n7. \"adults_only\" - true if the trip is exclusively for adults, false if children or minors are included\n8. \"flights_needed\" - true if the client needs flight arrangements, false otherwise\n\nFor guest_count_range, determine the bracket that contains the stated number of guests.\nBe precise and only extract information explicitly stated in the transcript.",
+        "hasOutputParser": true
+      },
+      "id": "eee96b9e-5a1f-4a74-a84d-8a2d278b58a4",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        1312,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4.1-mini",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "562f7bfc-f2b4-4f6c-9250-79cfd30f39f1",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        768
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "vxTTWBkux3GuyiMd",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"budget\": {\n      \"type\": \"string\",\n      \"enum\": [\"budget\", \"economy\", \"elevated\", \"luxury\"],\n      \"description\": \"Client budget tier from HubSpot dropdown\"\n    },\n    \"lead_name\": {\n      \"type\": \"string\",\n      \"description\": \"Full name of the lead/client\"\n    },\n    \"lead_email\": {\n      \"type\": \"string\",\n      \"description\": \"Email address of the lead\"\n    },\n    \"representative\": {\n      \"type\": \"string\",\n      \"description\": \"Name of the sales representative on the call\"\n    },\n    \"destinations\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"Array of travel destinations mentioned\"\n    },\n    \"guest_count_range\": {\n      \"type\": \"string\",\n      \"enum\": [\"< 10\", \"10-20\", \"20-50\", \"50-100\", \"100+\"],\n      \"description\": \"Guest count range bracket from HubSpot dropdown\"\n    },\n    \"adults_only\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the trip is adults only\"\n    },\n    \"flights_needed\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether flight arrangements are needed\"\n    }\n  },\n  \"required\": [\"budget\", \"lead_name\", \"lead_email\", \"representative\", \"destinations\", \"guest_count_range\", \"adults_only\", \"flights_needed\"]\n}"
+      },
+      "id": "72253318-cc35-482c-ab26-ba436c55be41",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1504,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "extract-transcript",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1e0c7210-268f-4460-b313-80178c61c20c",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        832,
+        528
+      ],
+      "webhookId": "d4c3b2a1-6f5e-8b7a-0d9c-6d5c4b3a2f1e"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "4d4e5fba-9496-4a71-926d-273065653d39",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        528
+      ]
+    }
+  ],
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c049f4b156f33589333a3aece23e0425f9bf8b52589b12e2a39ec7b4f79f5409"
+  }
+}
